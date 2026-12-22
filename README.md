@@ -255,22 +255,8 @@ Ne pas déployer une PR non approuvée et ne pas lui donner accès aux secrets J
 - Eureka : registre des trois applications clientes.
 - Webhook : livraison réussie et nouveau build Jenkins.
 
-## Dépannage
+<img width="505" height="320" alt="image" src="https://github.com/user-attachments/assets/45495b70-b7b7-4cec-8773-d0fc9ffec023" />
+<img width="506" height="229" alt="image" src="https://github.com/user-attachments/assets/c882fb63-450d-4163-8ff7-841bcf00e50a" />
+<img width="495" height="298" alt="image" src="https://github.com/user-attachments/assets/12664e33-f11e-4084-bd8a-1cfde2799cf5" />
 
-- Jenkins tool not found : vérifier les noms jdk17 et maven.
-- SonarQube 401 : vérifier les droits et les ID des secrets.
-- SonarQube indisponible : attendre son démarrage et vérifier l'URL depuis l'agent.
-- Docker daemon denied : vérifier Docker Desktop/Engine, l'accès du compte Jenkins.
-- Port déjà utilisé : changer le port hôte dans deploy/.env.
-- Erreur SQL : vérifier les mots de passe et les logs MySQL ; ne pas supprimer un volume
-  contenant des données utiles. Pour un TP jetable uniquement, supprimer volontairement
-  le volume permettra une nouvelle initialisation.
-- Gateway 503 : vérifier les services Eureka et attendre la découverte.
-- Webhook failed : vérifier l'URL ngrok, le secret et la livraison GitHub.
 
-Arrêter sans effacer les données :
-```bash
-docker compose -f sonarqube-compose.yml down
-cd deploy
-docker compose down
-```
