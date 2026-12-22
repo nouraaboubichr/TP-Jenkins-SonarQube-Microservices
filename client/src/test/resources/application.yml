@@ -1,0 +1,14 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:clientservicedb_test;MODE=MySQL;DB_CLOSE_DELAY=-1
+    username: sa
+    password: ""
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+  cloud:
+    discovery:
+      enabled: false
+eureka:
+  client:
+    enabled: false

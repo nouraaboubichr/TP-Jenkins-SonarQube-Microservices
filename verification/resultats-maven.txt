@@ -1,0 +1,17 @@
+Validation réelle du TP — 22/12/2026 UTC
+Compilation Maven 3.9.9, environnement Java 21 (source/target Java 17 ; release désactivé uniquement pour la vérification de cet environnement).
+Configuration livrée : JDK 17 standard, mvn -B clean verify.
+
+server_eureka: 1 test(s), 0 échec(s), 0 erreur(s), JAR généré
+client: 2 test(s), 0 échec(s), 0 erreur(s), JAR généré
+  JaCoCo couverture lignes : 15/25 = 60.0% (mesure locale, pas une analyse SonarQube)
+car: 2 test(s), 0 échec(s), 0 erreur(s), JAR généré
+  JaCoCo couverture lignes : 45/65 = 69.2% (mesure locale, pas une analyse SonarQube)
+gateway: 1 test(s), 0 échec(s), 0 erreur(s), JAR généré
+
+Total : 6 tests réussis
+BUILD SUCCESS
+
+YAML : parsing réussi.
+Non exécutés ici : déploiement Docker/MySQL, analyse SonarQube serveur, pipeline Jenkins complet, webhook GitHub/ngrok.
+Les tests de persistance utilisent H2 en mémoire.

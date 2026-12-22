@@ -1,0 +1,109 @@
+name: tp-cicd-microservices
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Configurer MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: clientservicedb
+      MYSQL_USER: microservice
+      MYSQL_PASSWORD: ${MYSQL_APP_PASSWORD:?Configurer MYSQL_APP_PASSWORD}
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./mysql/init.sql:/docker-entrypoint-initdb.d/01-car.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysql -h 127.0.0.1 -u microservice --password=\"$$MYSQL_PASSWORD\" -D carservicedb -e 'SELECT 1' >/dev/null 2>&1"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+    networks: [microservices]
+
+  eureka-server:
+    build: ../server_eureka
+    ports:
+      - "127.0.0.1:${EUREKA_PORT:-8761}:8761"
+    environment:
+      EUREKA_HOST: eureka-server
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8761/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+    networks: [microservices]
+
+  client-service:
+    build: ../client
+    ports:
+      - "127.0.0.1:${CLIENT_PORT:-8088}:8081"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      eureka-server:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: jdbc:mysql://mysql:3306/clientservicedb
+      DATABASE_USER: microservice
+      DATABASE_PASSWORD: ${MYSQL_APP_PASSWORD}
+      EUREKA_URL: http://eureka-server:8761/eureka/
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8081/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+    networks: [microservices]
+
+  car-service:
+    build: ../car
+    ports:
+      - "127.0.0.1:${CAR_PORT:-8089}:8082"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      eureka-server:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: jdbc:mysql://mysql:3306/carservicedb
+      DATABASE_USER: microservice
+      DATABASE_PASSWORD: ${MYSQL_APP_PASSWORD}
+      EUREKA_URL: http://eureka-server:8761/eureka/
+      CLIENT_API_URL: http://gateway-service:8888/SERVICE-CLIENT
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8082/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+    networks: [microservices]
+
+  gateway-service:
+    build: ../gateway
+    ports:
+      - "127.0.0.1:${GATEWAY_PORT:-8888}:8888"
+    depends_on:
+      eureka-server:
+        condition: service_healthy
+    environment:
+      EUREKA_URL: http://eureka-server:8761/eureka/
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8888/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+    networks: [microservices]
+
+  phpmyadmin:
+    image: phpmyadmin:5.2
+    ports:
+      - "127.0.0.1:${PHPMYADMIN_PORT:-8081}:80"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      PMA_HOST: mysql
+      PMA_PORT: 3306
+    networks: [microservices]
+
+volumes:
+  mysql_data:
+
+networks:
+  microservices:
+    driver: bridge
